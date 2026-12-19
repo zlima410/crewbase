@@ -33,7 +33,7 @@ public sealed class Job : ITenantOwned
     /// mutate the estimate — the caller is responsible for the status transition
     /// in the same transaction as the insert.
     /// </summary>
-    public static Job FromAcceptedEstimate(Estimate estimate, string jobNumber, DateTimeOffset createdAt, DateTimeOffset updatedAt)
+    public static Job FromAcceptedEstimate(Estimate estimate, string jobNumber, DateTimeOffset createdAt)
     {
         var job = new Job
         {
@@ -46,7 +46,7 @@ public sealed class Job : ITenantOwned
             Status = JobStatus.Scheduled,
             Description = estimate.Notes,
             CreatedAt = createdAt,
-            UpdatedAt = updatedAt
+            UpdatedAt = createdAt
         };
 
         foreach (var room in estimate.Rooms.OrderBy(r => r.Position))

@@ -1,11 +1,13 @@
 using FlooringManager.Application.Auth;
 using FlooringManager.Application.Companies;
-using FlooringManager.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 namespace FlooringManager.Infrastructure.Companies;
 
-public sealed class CompanyTimeZoneProvider(ApplicationDbContext db, ICurrentUserService currentUserService) : ICompanyTimeZoneProvider
+/// <summary>
+/// Resolves the caller company's zone from the already-loaded current user, so a
+/// schedule request costs no extra round trip for it.
+/// </summary>
+public sealed class CompanyTimeZoneProvider(ICurrentUserService currentUserService) : ICompanyTimeZoneProvider
 {
     private CompanyTimeZone? _cached;
 
@@ -15,12 +17,6 @@ public sealed class CompanyTimeZoneProvider(ApplicationDbContext db, ICurrentUse
 
         var user = await currentUserService.RequireAsync(cancellationToken);
 
-        var timeZoneId = await db.Companies
-            .AsNoTracking()
-            .Where(c => c.Id == user.CompanyId)
-            .Select(c => c.TimeZoneId)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        return _cached = CompanyTimeZone.From(timeZoneId);
+        return _cached = CompanyTimeZone.From(user.CompanyTimeZoneId);
     }
 }

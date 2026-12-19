@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FlooringManager.Application.Customers;
 using FlooringManager.Application.Estimates;
 using FlooringManager.Application.Jobs;
+using FlooringManager.Application.Scheduling;
 using FlooringManager.Domain.Estimates;
 
 namespace FlooringManager.IntegrationTests;
@@ -21,6 +22,36 @@ public sealed class PostgresBehaviourTests(PostgresApiFactory factory) : IClassF
         var response = await factory.CreateClient().GetAsync("/health");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task JobSchedule_AcceptsOffsetInstants_AndAppearsOnTheSchedule()
+    {
+        // timestamptz rejects a DateTimeOffset with a non-zero offset, so this fails
+        // unless the API normalizes to UTC before saving.
+        var tenant = await factory.SeedTenantAsync();
+        var client = factory.ClientFor(tenant.Sub);
+
+        var created = await client.PostAsJsonAsync("/api/v1/estimates", Request(tenant));
+        var estimate = await created.Content.ReadFromJsonAsync<EstimateResponse>(TestJson.Options);
+        await client.PostAsync($"/api/v1/estimates/{estimate!.Id}/send", null);
+        var accepted = await client.PostAsync($"/api/v1/estimates/{estimate.Id}/accept", null);
+        var job = await accepted.Content.ReadFromJsonAsync<JobResponse>(TestJson.Options);
+
+        var start = new DateTimeOffset(2026, 3, 8, 23, 30, 0, TimeSpan.FromHours(-5)); // Sun night CDT
+        var patched = await client.PatchAsJsonAsync(
+            $"/api/v1/jobs/{job!.Id}/schedule", new UpdateJobScheduleRequest(start, null));
+        Assert.Equal(HttpStatusCode.OK, patched.StatusCode);
+
+        var schedule = await client.GetFromJsonAsync<ScheduleResponse>(
+            "/api/v1/schedule?from=2026-03-02&to=2026-03-08", TestJson.Options);
+        var item = Assert.Single(schedule!.Items);
+        Assert.Equal(job.Id, item.Id);
+        Assert.Equal(start, item.ScheduledStart);
+
+        var nextWeek = await client.GetFromJsonAsync<ScheduleResponse>(
+            "/api/v1/schedule?from=2026-03-09&to=2026-03-15", TestJson.Options);
+        Assert.Empty(nextWeek!.Items);
     }
 
     [Fact]
