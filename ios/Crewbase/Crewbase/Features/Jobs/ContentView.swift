@@ -8,12 +8,15 @@
 import SwiftUI
 
 struct ContentView: View {
+    private let environment = AppEnvironment.current
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Crewbase")
+                .font(.largeTitle.bold())
+            LabeledContent("API", value: environment.apiBaseURL.absoluteString)
+            LabeledContent("Supabase", value: environment.supabaseURL.host() ?? "unknown")
+            LabeledContent("Anon key", value: environment.supabaseAnonKey.isEmpty ? "missing" : "set")
         }
         .padding()
     }
