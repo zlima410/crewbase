@@ -15,6 +15,7 @@ public sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(c => c.Name).HasMaxLength(200).IsRequired();
         builder.Property(c => c.Phone).HasMaxLength(50);
         builder.Property(c => c.Email).HasMaxLength(320);
+        builder.Property(c => c.TimeZoneId).HasMaxLength(64).IsRequired();
         builder.Property(c => c.CreatedAt).IsRequired();
     }
 }
