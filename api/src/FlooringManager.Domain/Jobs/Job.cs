@@ -24,6 +24,7 @@ public sealed class Job : ITenantOwned
     public string? CustomerNotes { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
     public ICollection<JobRoom> Rooms { get; set; } = new List<JobRoom>();
 
@@ -32,7 +33,7 @@ public sealed class Job : ITenantOwned
     /// mutate the estimate — the caller is responsible for the status transition
     /// in the same transaction as the insert.
     /// </summary>
-    public static Job FromAcceptedEstimate(Estimate estimate, string jobNumber, DateTimeOffset createdAt)
+    public static Job FromAcceptedEstimate(Estimate estimate, string jobNumber, DateTimeOffset createdAt, DateTimeOffset updatedAt)
     {
         var job = new Job
         {
@@ -44,7 +45,8 @@ public sealed class Job : ITenantOwned
             JobNumber = jobNumber,
             Status = JobStatus.Scheduled,
             Description = estimate.Notes,
-            CreatedAt = createdAt
+            CreatedAt = createdAt,
+            UpdatedAt = updatedAt
         };
 
         foreach (var room in estimate.Rooms.OrderBy(r => r.Position))

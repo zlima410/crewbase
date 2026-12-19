@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using FlooringManager.Application.Auth;
+using FlooringManager.Application.Common;
 using FlooringManager.Application.Jobs;
 using FlooringManager.Domain.Jobs;
 using FlooringManager.Infrastructure.Common;
@@ -10,8 +11,49 @@ namespace FlooringManager.Infrastructure.Jobs;
 
 public sealed class JobService(
     ApplicationDbContext db,
-    ICurrentUserService currentUserService) : IJobService
+    ICurrentUserService currentUserService, TimeProvider timeProvider) : IJobService
 {
+    public async Task<JobResponse?> UpdateAsync(Guid id, UpdateJobRequest request, CancellationToken ct)
+    {
+        var user = await currentUserService.RequireAsync(ct);
+
+        var job = await db.Jobs
+            .ForCompany(user.CompanyId)
+            .FirstOrDefaultAsync(j => j.Id == id, ct);
+
+        if (job is null) return null;
+
+        job.ScheduledStart = Instant.ToUtc(request.ScheduledStart);
+        job.ScheduledEnd = Instant.ToUtc(request.ScheduledEnd);
+        job.Description = OptionalText.Normalize(request.Description);
+        job.InternalNotes = OptionalText.Normalize(request.InternalNotes);
+        job.CustomerNotes = OptionalText.Normalize(request.CustomerNotes);
+        job.UpdatedAt = timeProvider.GetUtcNow();
+
+        await db.SaveChangesAsync(ct);
+
+        return await LoadAsync(user.CompanyId, j => j.Id == id, ct);
+    }
+
+    public async Task<JobResponse?> UpdateScheduleAsync(Guid id, UpdateJobScheduleRequest request, CancellationToken ct)
+    {
+        var user = await currentUserService.RequireAsync(ct);
+
+        var job = await db.Jobs
+            .ForCompany(user.CompanyId)
+            .FirstOrDefaultAsync(j => j.Id == id, ct);
+
+        if (job is null) return null;
+
+        job.ScheduledStart = Instant.ToUtc(request.ScheduledStart);
+        job.ScheduledEnd = Instant.ToUtc(request.ScheduledEnd);
+        job.UpdatedAt = timeProvider.GetUtcNow();
+
+        await db.SaveChangesAsync(ct);
+
+        return await LoadAsync(user.CompanyId, j => j.Id == id, ct);
+    }
+
     public async Task<JobResponse?> GetAsync(Guid id, CancellationToken ct)
     {
         var user = await currentUserService.RequireAsync(ct);

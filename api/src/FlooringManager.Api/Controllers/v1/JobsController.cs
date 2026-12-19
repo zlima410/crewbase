@@ -25,4 +25,18 @@ public sealed class JobsController(IJobService jobs) : ControllerBase
         var job = await jobs.GetAsync(id, ct);
         return job is null ? NotFound() : Ok(job);
     }
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<JobResponse>> Update(Guid id, [FromBody] UpdateJobRequest request, CancellationToken ct)
+    {
+        var job = await jobs.UpdateAsync(id, request, ct);
+        return job is null ? NotFound() : Ok(job);
+    }
+
+    [HttpPatch("{id:guid}/schedule")]
+    public async Task<ActionResult<JobResponse>> UpdateSchedule(Guid id, [FromBody] UpdateJobScheduleRequest request, CancellationToken ct)
+    {
+        var job = await jobs.UpdateScheduleAsync(id, request, ct);
+        return job is null ? NotFound() : Ok(job);
+    }
 }

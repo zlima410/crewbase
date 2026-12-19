@@ -34,7 +34,7 @@ public sealed class EstimateService(
             EstimateNumber = await sequences.NextAsync(user.CompanyId, SequencePrefixes.Estimate, ct),
             Status = EstimateStatus.Draft,
             CreatedDate = now,
-            ExpirationDate = request.ExpirationDate,
+            ExpirationDate = Instant.ToUtc(request.ExpirationDate),
             TaxRate = request.TaxRate,
             Notes = OptionalText.Normalize(request.Notes),
             UpdatedAt = now
