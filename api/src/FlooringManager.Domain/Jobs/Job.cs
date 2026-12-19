@@ -24,6 +24,7 @@ public sealed class Job : ITenantOwned
     public string? CustomerNotes { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
     public ICollection<JobRoom> Rooms { get; set; } = new List<JobRoom>();
 
@@ -44,7 +45,8 @@ public sealed class Job : ITenantOwned
             JobNumber = jobNumber,
             Status = JobStatus.Scheduled,
             Description = estimate.Notes,
-            CreatedAt = createdAt
+            CreatedAt = createdAt,
+            UpdatedAt = createdAt
         };
 
         foreach (var room in estimate.Rooms.OrderBy(r => r.Position))

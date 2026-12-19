@@ -23,10 +23,12 @@ public sealed class JobConfiguration : IEntityTypeConfiguration<Job>
         b.Property(x => x.InternalNotes).HasMaxLength(4000);
         b.Property(x => x.CustomerNotes).HasMaxLength(4000);
         b.Property(x => x.CreatedAt).IsRequired();
+        b.Property(x => x.UpdatedAt).IsRequired();
 
         b.HasIndex(x => x.CompanyId);
         b.HasIndex(x => new { x.CompanyId, x.JobNumber }).IsUnique();
         b.HasIndex(x => new { x.CompanyId, x.Status });
+        b.HasIndex(x => new { x.CompanyId, x.ScheduledStart });
         b.HasIndex(x => x.EstimateId).IsUnique();
 
         b.HasMany(x => x.Rooms)

@@ -10,6 +10,7 @@ import { EstimatesListPage } from './features/estimates/EstimatesListPage'
 import { EstimateBuilderPage } from './features/estimates/EstimateBuilderPage'
 import { JobsListPage } from './features/jobs/JobsListPage'
 import { JobDetailPage } from './features/jobs/JobDetailPage'
+import { SchedulePage } from './features/schedule/SchedulePage'
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
           { path: "estimates/:id/edit", element: <EstimateBuilderPage /> },
           { path: "jobs", element: <JobsListPage /> },
           { path: "jobs/:id", element: <JobDetailPage /> },
+          { path: "schedule", element: <SchedulePage /> },
         ],
       },
     ],

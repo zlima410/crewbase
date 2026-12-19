@@ -1,6 +1,7 @@
 # ADR-012: Store instants in UTC, store the company's IANA time zone, render locally
 
-**Status:** Accepted (partly implemented — decided ahead of Phase 6)
+**Status:** Accepted (implemented in Phase 6: `Company.TimeZoneId`, `/api/v1/me`,
+`GET /api/v1/schedule`, and company-zone rendering in the web client)
 **Revisit when:** a company operates across more than one time zone, or crews
 need to see times in a zone different from the office's.
 

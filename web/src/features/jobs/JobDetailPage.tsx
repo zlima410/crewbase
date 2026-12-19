@@ -1,52 +1,22 @@
 import { Link, useParams } from "react-router-dom";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
 import { Skeleton } from "../../components/ui/skeleton";
 import { useJob } from "../../api/jobs";
+import { useMe } from "../../api/me";
+import { formatInstant } from "../../lib/zonedTime";
+import { JobScheduleDialog } from "./JobScheduleDialog";
+import { statusLabel, statusVariant, workTypeLabel } from "./jobLabels";
 import type {
   FinishType,
   FlooringType,
   InstallationMethod,
   Job,
   JobRoom,
-  JobStatus,
-  WorkType,
 } from "../../api/types";
-
-function statusLabel(status: JobStatus): string {
-  return status === "InProgress" ? "In Progress" : status;
-}
-
-function statusVariant(status: JobStatus): "default" | "secondary" | "outline" | "destructive" {
-  switch (status) {
-    case "Scheduled":
-      return "outline";
-    case "InProgress":
-      return "default";
-    case "Waiting":
-      return "secondary";
-    case "Completed":
-      return "secondary";
-    case "Cancelled":
-      return "destructive";
-    default:
-      return "secondary";
-  }
-}
-
-function workTypeLabel(value: WorkType): string {
-  switch (value) {
-    case "NewInstallation":
-      return "New installation";
-    case "ScreenAndRecoat":
-      return "Screen & recoat";
-    default:
-      return value;
-  }
-}
 
 function flooringLabel(value: FlooringType): string {
   switch (value) {
@@ -95,11 +65,6 @@ function finishLabel(value: FinishType | null): string {
   }
 }
 
-function formatDate(value: string | null): string {
-  if (!value) return "Not set";
-  return new Date(value).toLocaleString();
-}
-
 function formatSqFt(value: number): string {
   return `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} sq ft`;
 }
@@ -116,6 +81,11 @@ export function JobDetailPage() {
 
 function JobDetail({ job }: { job: Job }) {
   const rooms = [...job.rooms].sort((a, b) => a.position - b.position);
+  const { data: me } = useMe();
+  const timeZone = me?.timeZoneId ?? null;
+  const [scheduling, setScheduling] = useState(false);
+  const canSchedule = job.status !== "Completed" && job.status !== "Cancelled";
+  const formatDate = (value: string | null) => formatInstant(value, timeZone);
 
   return (
     <div className="space-y-6">
@@ -176,10 +146,20 @@ function JobDetail({ job }: { job: Job }) {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
           <CardTitle>Schedule</CardTitle>
+          {canSchedule && timeZone && (
+            <Button variant="outline" size="sm" onClick={() => setScheduling(true)}>
+              {job.scheduledStart ? "Edit dates" : "Set dates"}
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
+          {me && !timeZone && (
+            <p className="text-destructive text-sm sm:col-span-2">
+              Your company has no time zone set, so job dates can't be scheduled yet.
+            </p>
+          )}
           <Info label="Scheduled start" value={formatDate(job.scheduledStart)} />
           <Info label="Scheduled end" value={formatDate(job.scheduledEnd)} />
           <Info label="Actual start" value={formatDate(job.actualStart)} />
@@ -187,6 +167,9 @@ function JobDetail({ job }: { job: Job }) {
           <Info label="Created" value={formatDate(job.createdAt)} />
         </CardContent>
       </Card>
+      {timeZone && (
+        <JobScheduleDialog job={job} timeZone={timeZone} open={scheduling} onOpenChange={setScheduling} />
+      )}
 
       <Card>
         <CardHeader>

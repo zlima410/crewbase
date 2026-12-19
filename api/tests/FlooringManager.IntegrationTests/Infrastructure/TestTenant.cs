@@ -19,13 +19,14 @@ public static class TestTenantExtensions
     /// never share tenant state, which also keeps per-company numbering assertions
     /// independent of test execution order.
     /// </summary>
-    public static async Task<TestTenant> SeedTenantAsync(this ApiFactoryBase factory)
+    public static async Task<TestTenant> SeedTenantAsync(
+        this ApiFactoryBase factory, string timeZoneId = "America/Chicago")
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var now = DateTimeOffset.UtcNow;
 
-        var company = new Company { Id = Guid.NewGuid(), Name = "Acme Floors", CreatedAt = now };
+        var company = new Company { Id = Guid.NewGuid(), Name = "Acme Floors", TimeZoneId = timeZoneId, CreatedAt = now };
         var sub = Guid.NewGuid();
         var customer = new Customer
         {

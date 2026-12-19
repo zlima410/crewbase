@@ -25,7 +25,8 @@ public sealed class MeController(ICurrentUserService currentUser) : ControllerBa
             user.FirstName,
             user.LastName,
             user.Email,
-            user.Role.ToString()));
+            user.Role.ToString(),
+            string.IsNullOrWhiteSpace(user.CompanyTimeZoneId) ? null : user.CompanyTimeZoneId));
     }
 }
 
@@ -35,4 +36,7 @@ public sealed record MeResponse(
     string FirstName,
     string LastName,
     string Email,
-    string Role);
+    string Role,
+    // IANA zone the client renders schedule times in (ADR-012). Null until the
+    // company is configured; clients must not fall back to the browser's zone.
+    string? TimeZoneId);

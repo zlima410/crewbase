@@ -61,8 +61,10 @@ public sealed record CustomerResponse(
 ```http
 GET  /api/v1/me
 ```
-Returns the authenticated user's identity, role, and company. Used by both
-clients to bootstrap session state.
+Returns the authenticated user's identity, role, and company, including the
+company's IANA `timeZoneId` (e.g. `America/Chicago`, `null` until configured).
+Used by both clients to bootstrap session state; clients render every schedule
+time in that zone, never the device's (see [ADR-012](ADR-012-scheduling-time-zones.md)).
 
 ### Customers
 
@@ -100,7 +102,8 @@ POST /api/v1/estimates/{id}/accept   # transactional: Estimate → Accepted, Job
 GET   /api/v1/jobs                    # ?page&pageSize&status&search; assignedToMe later for iOS "My Jobs"
 POST  /api/v1/jobs
 GET   /api/v1/jobs/{id}
-PUT   /api/v1/jobs/{id}
+PUT   /api/v1/jobs/{id}               # replaces dates and notes; omitted values clear
+PATCH /api/v1/jobs/{id}/schedule      # sets or clears ScheduledStart/ScheduledEnd only
 
 PATCH /api/v1/jobs/{id}/status        # enforces valid status transitions only
 POST  /api/v1/jobs/{id}/assignments
@@ -113,6 +116,17 @@ POST  /api/v1/jobs/{id}/photos        # multipart upload → Supabase Storage + 
 ```http
 GET /api/v1/schedule?from=YYYY-MM-DD&to=YYYY-MM-DD
 ```
+
+- `from` and `to` are the company's local calendar days, inclusive, at most 42
+  days apart. Missing, reversed, or too-long ranges return `400`.
+- The server turns them into a UTC range from local midnight to local midnight,
+  so DST weeks are 167 or 169 hours, not 168.
+- Returns every non-cancelled job whose scheduled window overlaps the range, in
+  start order, with UTC `scheduledStart`/`scheduledEnd`, the job's distinct work
+  types, and the `timeZoneId` the client should bucket them into days with. The
+  end is exclusive: a job ending at local midnight does not appear on the next day.
+- A company with no valid `TimeZoneId` gets `500`; this is a setup error that
+  must be fixed in the data, not defaulted around.
 
 ### Invoices
 
@@ -144,6 +158,8 @@ over-invest here for MVP.
 - **Job status transitions are constrained**, not free-form:
   `Scheduled → InProgress → Waiting/Completed`, etc. Invalid transitions are
   rejected, not silently accepted.
+- **Job dates are instants.** Clients send `ScheduledStart`/`ScheduledEnd` with
+  any offset; the API stores them as UTC. An end before the start is `400`.
 - **Job notes are append-only.** No update or delete endpoint.
 - **Photo uploads validate file type and size** before touching Storage, and
   always verify the target job belongs to the caller's company.

@@ -175,7 +175,13 @@ export type Job = {
   actualStart: string | null;
   actualEnd: string | null;
   createdAt: string;
+  updatedAt: string;
   rooms: JobRoom[];
+};
+
+export type UpdateJobScheduleRequest = {
+  scheduledStart: string | null;
+  scheduledEnd: string | null;
 };
 
 export type JobListItem = {
@@ -195,4 +201,33 @@ export type JobListResponse = {
   page: number;
   pageSize: number;
   total: number;
+};
+export type Me = {
+  userId: string;
+  companyId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  /** IANA zone the schedule is shown in. Null until the company is configured. */
+  timeZoneId: string | null;
+};
+
+export type ScheduleItem = {
+  id: string;
+  jobNumber: string;
+  status: JobStatus;
+  customerId: string;
+  customerName: string;
+  propertyAddress: string;
+  scheduledStart: string;
+  scheduledEnd: string | null;
+  workTypes: WorkType[];
+};
+
+export type ScheduleResponse = {
+  from: string;
+  to: string;
+  timeZoneId: string;
+  items: ScheduleItem[];
 };

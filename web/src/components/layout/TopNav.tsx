@@ -7,6 +7,7 @@ const links = [
   { to: "/customers", label: "Customers" },
   { to: "/estimates", label: "Estimates" },
   { to: "/jobs", label: "Jobs" },
+  { to: "/schedule", label: "Schedule" },
 ] as const;
 
 export function TopNav() {

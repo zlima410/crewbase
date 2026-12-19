@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using FlooringManager.Domain.Estimates;
 using FlooringManager.Domain.Jobs;
 
@@ -35,6 +36,7 @@ public sealed record JobResponse(
     DateTimeOffset? ActualStart,
     DateTimeOffset? ActualEnd,
     DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
     IReadOnlyList<JobRoomResponse> Rooms);
 
 public sealed record JobListItem(
@@ -53,3 +55,34 @@ public sealed record JobListResponse(
     int Page,
     int PageSize,
     int Total);
+
+/// <summary>
+/// Partial update of just the planned dates, which is the only thing the schedule UI
+/// touches. Kept separate from <see cref="UpdateJobRequest"/> so rescheduling cannot
+/// blank out notes a client did not intend to send.
+/// </summary>
+public sealed record UpdateJobScheduleRequest(DateTimeOffset? ScheduledStart, DateTimeOffset? ScheduledEnd) : IValidatableObject
+{
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        JobScheduleRules.Validate(ScheduledStart, ScheduledEnd);
+}
+
+/// <summary>Full replacement of the job-level editable fields: omitted values clear.</summary>
+public sealed record UpdateJobRequest(DateTimeOffset? ScheduledStart, DateTimeOffset? ScheduledEnd, [MaxLength(4000)] string? Description, [MaxLength(4000)] string? InternalNotes, [MaxLength(4000)] string? CustomerNotes) : IValidatableObject
+{
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        JobScheduleRules.Validate(ScheduledStart, ScheduledEnd);
+}
+
+internal static class JobScheduleRules
+{
+    /// <summary>
+    /// Either end of the window may be left open, but a closed window must not run
+    /// backwards. Compared as instants, so it holds across a DST boundary.
+    /// </summary>
+    public static IEnumerable<ValidationResult> Validate(DateTimeOffset? start, DateTimeOffset? end)
+    {
+        if (start is not null && end is not null && end < start)
+            yield return new ValidationResult("Scheduled end must not be before scheduled start.", [nameof(UpdateJobScheduleRequest.ScheduledEnd)]);
+    }
+}

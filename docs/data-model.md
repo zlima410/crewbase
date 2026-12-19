@@ -34,6 +34,7 @@ Company
 - Name
 - Phone
 - Email
+- TimeZoneId            (IANA, e.g. America/Chicago; required for scheduling, ADR-012)
 - CreatedAt
 ```
 
@@ -165,14 +166,15 @@ Job
 - EstimateId
 - JobNumber             (human-readable, e.g. JOB-1001)
 - Status                Scheduled | InProgress | Waiting | Completed | Cancelled
-- ScheduledStart
-- ScheduledEnd
+- ScheduledStart        (UTC instant; null = not yet scheduled)
+- ScheduledEnd          (UTC instant, exclusive; null = single point at the start)
 - ActualStart
 - ActualEnd
 - Description
 - InternalNotes
 - CustomerNotes
 - CreatedAt
+- UpdatedAt
 ```
 
 ## JobRoom

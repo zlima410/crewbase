@@ -32,6 +32,7 @@ public static class JobMapper
             job.ActualStart,
             job.ActualEnd,
             job.CreatedAt,
+            job.UpdatedAt,
             job.Rooms
                 .OrderBy(room => room.Position)
                 .Select(ToRoomResponse)

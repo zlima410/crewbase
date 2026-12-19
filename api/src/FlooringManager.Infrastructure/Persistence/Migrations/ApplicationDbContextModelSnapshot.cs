@@ -44,6 +44,11 @@ namespace FlooringManager.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.HasKey("Id");
 
                     b.ToTable("companies", (string)null);
@@ -302,6 +307,9 @@ namespace FlooringManager.Infrastructure.Persistence.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyId");
@@ -311,6 +319,8 @@ namespace FlooringManager.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompanyId", "JobNumber")
                         .IsUnique();
+
+                    b.HasIndex("CompanyId", "ScheduledStart");
 
                     b.HasIndex("CompanyId", "Status");
 

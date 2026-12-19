@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/ca
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/ui/table";
 import { Skeleton } from "../../components/ui/skeleton";
 import { useJobs } from "../../api/jobs";
+import { useMe } from "../../api/me";
 import { useDebouncedValue } from "../../lib/useDebouncedValue";
 import type { JobListItem, JobStatus } from "../../api/types";
 
@@ -25,9 +26,11 @@ function statusLabel(status: JobStatus): string {
   return status === "InProgress" ? "In Progress" : status;
 }
 
-function formatDate(value: string | null): string {
+// Dates are shown in the company's zone so a late-evening job doesn't land on the
+// wrong day for someone viewing from elsewhere (ADR-012).
+function formatDate(value: string | null, timeZone: string | null | undefined): string {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString();
+  return new Date(value).toLocaleDateString(undefined, { timeZone: timeZone ?? undefined });
 }
 
 function emptyCopy(status: JobStatus, searching: boolean): string {
@@ -234,6 +237,7 @@ function JobSection({
 }
 
 function JobsTable({ items }: { items: JobListItem[] }) {
+  const timeZone = useMe().data?.timeZoneId;
   const navigate = useNavigate();
 
   return (
@@ -265,8 +269,8 @@ function JobsTable({ items }: { items: JobListItem[] }) {
             </TableCell>
             <TableCell>{job.customerName}</TableCell>
             <TableCell>{job.propertyAddress}</TableCell>
-            <TableCell>{formatDate(job.scheduledStart)}</TableCell>
-            <TableCell>{formatDate(job.createdAt)}</TableCell>
+            <TableCell>{formatDate(job.scheduledStart, timeZone)}</TableCell>
+            <TableCell>{formatDate(job.createdAt, timeZone)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
