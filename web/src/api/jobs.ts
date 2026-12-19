@@ -1,6 +1,7 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { api } from "../lib/apiClient";
-import type { Job, JobListResponse, JobStatus } from "./types";
+import { scheduleKeys } from "./schedule";
+import type { Job, JobListResponse, JobStatus, UpdateJobScheduleRequest } from "./types";
 
 export const jobKeys = {
   all: ["jobs"] as const,
@@ -34,5 +35,18 @@ export function useJob(id: string | undefined) {
     queryKey: id ? jobKeys.detail(id) : ["jobs", "detail", "disabled"],
     queryFn: () => api<Job>(`/api/v1/jobs/${id}`),
     enabled: !!id,
+  });
+}
+
+export function useUpdateJobSchedule(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: UpdateJobScheduleRequest) =>
+      api<Job>(`/api/v1/jobs/${id}/schedule`, { method: "PATCH", body: JSON.stringify(body) }),
+    onSuccess: (job) => {
+      qc.setQueryData(jobKeys.detail(id), job);
+      qc.invalidateQueries({ queryKey: jobKeys.all });
+      qc.invalidateQueries({ queryKey: scheduleKeys.all });
+    },
   });
 }
