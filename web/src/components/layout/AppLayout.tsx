@@ -101,7 +101,7 @@ function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="bg-background/95 fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="bg-background/95 fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
         <NavLink

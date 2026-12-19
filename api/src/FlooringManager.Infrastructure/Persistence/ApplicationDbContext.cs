@@ -1,6 +1,7 @@
 using FlooringManager.Domain.Companies;
 using FlooringManager.Domain.Customers;
 using FlooringManager.Domain.Estimates;
+using FlooringManager.Domain.Invoices;
 using FlooringManager.Domain.Jobs;
 using FlooringManager.Domain.Properties;
 using FlooringManager.Domain.Users;
@@ -25,6 +26,7 @@ public class ApplicationDbContext(DbContextOptions options) : DbContext(options)
     public DbSet<JobRoom> JobRooms => Set<JobRoom>();
     public DbSet<JobNote> JobNotes => Set<JobNote>();
     public DbSet<JobPhoto> JobPhotos => Set<JobPhoto>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

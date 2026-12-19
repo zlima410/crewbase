@@ -3,6 +3,7 @@ using FlooringManager.Application.Common;
 using FlooringManager.Application.Companies;
 using FlooringManager.Application.Customers;
 using FlooringManager.Application.Estimates;
+using FlooringManager.Application.Invoices;
 using FlooringManager.Application.Jobs;
 using FlooringManager.Application.Photos;
 using FlooringManager.Application.Properties;
@@ -12,6 +13,7 @@ using FlooringManager.Infrastructure.Common;
 using FlooringManager.Infrastructure.Companies;
 using FlooringManager.Infrastructure.Customers;
 using FlooringManager.Infrastructure.Estimates;
+using FlooringManager.Infrastructure.Invoices;
 using FlooringManager.Infrastructure.Jobs;
 using FlooringManager.Infrastructure.Persistence;
 using FlooringManager.Infrastructure.Photos;
@@ -41,6 +43,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IJobNoteService, JobNoteService>();
         services.AddScoped<IJobPhotoService, JobPhotoService>();
         services.AddScoped<IScheduleService, ScheduleService>();
+        services.AddScoped<IInvoiceService, InvoiceService>();
         services.AddScoped<EstimateRoomSynchronizer>();
 
         return services;

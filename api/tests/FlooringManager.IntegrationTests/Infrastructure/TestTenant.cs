@@ -85,7 +85,7 @@ public static class TestTenantExtensions
 
     /// <summary>Seeds a job (and the accepted estimate it came from) for a tenant.</summary>
     public static async Task<Guid> SeedJobAsync(
-        this ApiFactoryBase factory, TestTenant tenant, JobStatus status = JobStatus.Scheduled)
+        this ApiFactoryBase factory, TestTenant tenant, JobStatus status = JobStatus.Scheduled, decimal estimateTotal = 4850m)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -100,6 +100,7 @@ public static class TestTenantExtensions
             PropertyId = tenant.PropertyId,
             EstimateNumber = $"EST-{number}",
             Status = EstimateStatus.Accepted,
+            Total = estimateTotal,
             CreatedDate = now,
             UpdatedAt = now
         };
