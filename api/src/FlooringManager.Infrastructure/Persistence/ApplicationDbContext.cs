@@ -23,6 +23,8 @@ public class ApplicationDbContext(DbContextOptions options) : DbContext(options)
     public DbSet<EstimateRoom> EstimateRooms => Set<EstimateRoom>();
     public DbSet<Job> Jobs => Set<Job>();
     public DbSet<JobRoom> JobRooms => Set<JobRoom>();
+    public DbSet<JobNote> JobNotes => Set<JobNote>();
+    public DbSet<JobPhoto> JobPhotos => Set<JobPhoto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -35,6 +35,32 @@ public sealed class JobService(
         return await LoadAsync(user.CompanyId, j => j.Id == id, ct);
     }
 
+    public async Task<UpdateJobStatusResult> UpdateStatusAsync(Guid id, JobStatus status, CancellationToken ct)
+    {
+        var user = await currentUserService.RequireAsync(ct);
+
+        var job = await db.Jobs
+            .ForCompany(user.CompanyId)
+            .FirstOrDefaultAsync(j => j.Id == id, ct);
+
+        if (job is null) return new UpdateJobStatusResult(UpdateJobStatusOutcome.NotFound, null);
+
+        // Re-sending the current status is a harmless retry (a double tap on a slow
+        // connection), not an error, and must not move ActualEnd.
+        if (job.Status == status)
+            return new UpdateJobStatusResult(
+                UpdateJobStatusOutcome.Unchanged, await LoadAsync(user.CompanyId, j => j.Id == id, ct));
+
+        if (!JobTransitions.CanMove(job.Status, status))
+            return new UpdateJobStatusResult(UpdateJobStatusOutcome.InvalidTransition, null, job.Status);
+
+        job.MoveTo(status, timeProvider.GetUtcNow());
+        await db.SaveChangesAsync(ct);
+
+        return new UpdateJobStatusResult(
+            UpdateJobStatusOutcome.Updated, await LoadAsync(user.CompanyId, j => j.Id == id, ct));
+    }
+
     public async Task<JobResponse?> UpdateScheduleAsync(Guid id, UpdateJobScheduleRequest request, CancellationToken ct)
     {
         var user = await currentUserService.RequireAsync(ct);

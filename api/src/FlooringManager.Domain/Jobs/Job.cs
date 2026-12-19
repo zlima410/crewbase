@@ -29,6 +29,23 @@ public sealed class Job : ITenantOwned
     public ICollection<JobRoom> Rooms { get; set; } = new List<JobRoom>();
 
     /// <summary>
+    /// Moves the job to a new status and records when work actually happened. The
+    /// caller checks the move is allowed first. ActualStart is set by the first start
+    /// only, so a pause (Waiting) and resume does not erase when work began.
+    /// </summary>
+    public void MoveTo(JobStatus status, DateTimeOffset at)
+    {
+        Status = status;
+        UpdatedAt = at;
+
+        if (status == JobStatus.InProgress && ActualStart is null)
+            ActualStart = at;
+
+        if (status == JobStatus.Completed)
+            ActualEnd = at;
+    }
+
+    /// <summary>
     /// Snapshots the estimate's agreed scope into a new scheduled job. Does not
     /// mutate the estimate — the caller is responsible for the status transition
     /// in the same transaction as the insert.

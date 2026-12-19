@@ -36,7 +36,8 @@ public static class JobMapper
             job.Rooms
                 .OrderBy(room => room.Position)
                 .Select(ToRoomResponse)
-                .ToList());
+                .ToList(),
+            JobTransitions.From(job.Status));
 
     private static JobRoomResponse ToRoomResponse(JobRoom room) =>
         new(

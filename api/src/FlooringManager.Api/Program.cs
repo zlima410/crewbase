@@ -17,6 +17,7 @@ builder.Logging.AddDebug();
 builder.Services.AddApiServices();
 builder.Services.AddInfrastructureServices();
 builder.Services.AddSupabaseDatabase(builder.Configuration);
+builder.Services.AddSupabasePhotoStorage(builder.Configuration);
 builder.Services.AddSupabaseAuth(builder.Configuration);
 
 builder.Services.AddWebClientCors(builder.Configuration);

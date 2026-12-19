@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using FlooringManager.Infrastructure.Persistence;
+using FlooringManager.Infrastructure.Photos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -74,6 +75,11 @@ public abstract class ApiFactoryBase : WebApplicationFactory<Program>
             services.RemoveAll<IDbContextOptionsConfiguration<ApplicationDbContext>>();
 
             ConfigureDatabase(services);
+
+            // The hourly photo sweep would race test requests for the shared SQLite
+            // connection; tests call SweepStalePendingAsync directly instead.
+            var sweeper = services.FirstOrDefault(d => d.ImplementationType == typeof(PendingPhotoSweeper));
+            if (sweeper is not null) services.Remove(sweeper);
 
             services.PostConfigure<JwtBearerOptions>(
                 JwtBearerDefaults.AuthenticationScheme,

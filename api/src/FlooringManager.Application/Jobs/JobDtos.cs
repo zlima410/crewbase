@@ -37,7 +37,9 @@ public sealed record JobResponse(
     DateTimeOffset? ActualEnd,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    IReadOnlyList<JobRoomResponse> Rooms);
+    IReadOnlyList<JobRoomResponse> Rooms,
+    // Statuses this job may move to next, so clients offer only valid actions.
+    IReadOnlyList<JobStatus> NextStatuses);
 
 public sealed record JobListItem(
     Guid Id,
@@ -86,3 +88,9 @@ internal static class JobScheduleRules
             yield return new ValidationResult("Scheduled end must not be before scheduled start.", [nameof(UpdateJobScheduleRequest.ScheduledEnd)]);
     }
 }
+
+public sealed record UpdateJobStatusRequest([Required] JobStatus? Status);
+
+public enum UpdateJobStatusOutcome { NotFound, Updated, Unchanged, InvalidTransition }
+
+public sealed record UpdateJobStatusResult(UpdateJobStatusOutcome Outcome, JobResponse? Job, JobStatus? From = null);
