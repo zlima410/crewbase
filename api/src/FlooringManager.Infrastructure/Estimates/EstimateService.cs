@@ -68,7 +68,7 @@ public sealed class EstimateService(
 
         estimate.CustomerId = request.CustomerId;
         estimate.PropertyId = request.PropertyId;
-        estimate.ExpirationDate = request.ExpirationDate;
+        estimate.ExpirationDate = Instant.ToUtc(request.ExpirationDate);
         estimate.TaxRate = request.TaxRate;
         estimate.Notes = OptionalText.Normalize(request.Notes);
         estimate.UpdatedAt = timeProvider.GetUtcNow();
