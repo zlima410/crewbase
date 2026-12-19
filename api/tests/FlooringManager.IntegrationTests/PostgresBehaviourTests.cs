@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using FlooringManager.Application.Customers;
 using FlooringManager.Application.Estimates;
+using FlooringManager.Application.Invoices;
 using FlooringManager.Application.Jobs;
 using FlooringManager.Application.Scheduling;
 using FlooringManager.Domain.Estimates;
+using FlooringManager.Domain.Invoices;
+using FlooringManager.Domain.Jobs;
 
 namespace FlooringManager.IntegrationTests;
 
@@ -151,6 +154,32 @@ public sealed class PostgresBehaviourTests(PostgresApiFactory factory) : IClassF
             r.Content.ReadFromJsonAsync<JobResponse>(TestJson.Options)));
         Assert.Single(jobs.Select(j => j!.Id).Distinct());
         Assert.Equal("JOB-0001", jobs[0]!.JobNumber);
+    }
+
+    [Fact]
+    public async Task ConcurrentInvoiceCreates_ProduceASingleInvoice_AndOverdueFilterWorks()
+    {
+        var tenant = await factory.SeedTenantAsync();
+        var jobId = await factory.SeedJobAsync(tenant, JobStatus.Completed);
+        var request = new CreateInvoiceRequest(250m, new DateOnly(2020, 1, 1), null);
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ =>
+            factory.ClientFor(tenant.Sub).PostAsJsonAsync($"/api/v1/jobs/{jobId}/invoice", request, TestJson.Options)));
+
+        Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Created));
+        Assert.All(responses, r => Assert.True(
+            r.StatusCode is HttpStatusCode.Created or HttpStatusCode.Conflict, $"Unexpected status {r.StatusCode}"));
+
+        var client = factory.ClientFor(tenant.Sub);
+        var invoice = await client.GetFromJsonAsync<InvoiceResponse>($"/api/v1/jobs/{jobId}/invoice", TestJson.Options);
+        Assert.Equal("INV-0001", invoice!.InvoiceNumber);
+
+        await client.PatchAsJsonAsync($"/api/v1/invoices/{invoice.Id}/status",
+            new UpdateInvoiceStatusRequest(InvoiceStatus.Sent, null, null), TestJson.Options);
+        var overdue = await client.GetFromJsonAsync<InvoiceListResponse>(
+            "/api/v1/invoices?filter=Overdue&search=inv-0001", TestJson.Options);
+        Assert.Single(overdue!.Items);
+        Assert.Equal(250m, overdue.Summary.OverdueBalance);
     }
 
     private static CreateEstimateRequest Request(TestTenant tenant) =>

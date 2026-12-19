@@ -13,6 +13,7 @@ import { JobScheduleDialog } from "./JobScheduleDialog";
 import { JobStatusActions } from "./JobStatusActions";
 import { JobNotesSection } from "./JobNotesSection";
 import { JobPhotosSection } from "./JobPhotosSection";
+import { JobInvoiceCard } from "../invoices/JobInvoiceCard";
 import { workTypeLabel } from "./jobLabels";
 import type {
   FinishType,
@@ -150,6 +151,8 @@ function JobDetail({ job }: { job: Job }) {
         )}
 
         <JobStatusActions job={job} />
+        {/* Once a job is complete, billing is the next step, so it takes the actions' spot. */}
+        <JobInvoiceCard job={job} timeZone={timeZone} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">

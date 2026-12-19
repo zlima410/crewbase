@@ -20,6 +20,7 @@ costs — so a future reader can tell a deliberate trade-off from an accident.
 | [012](ADR-012-scheduling-time-zones.md)               | UTC instants, per-company IANA zone, local rendering  | Accepted    |
 | [013](ADR-013-human-readable-numbering.md)            | Per-company counter table for document numbers        | Accepted    |
 | [014](ADR-014-area-rounding.md)                       | Bill area on dimensions rounded up to whole feet      | Provisional |
+| [015](ADR-015-invoice-status-and-overdue.md)         | Invoice workflow; Overdue computed, not stored        | Accepted    |
 
 ## Not yet decided
 

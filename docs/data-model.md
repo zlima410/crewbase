@@ -246,20 +246,30 @@ JobPhoto
 
 ## Invoice
 
-No payment processing in MVP — status tracking only.
+No payment processing in MVP: status tracking only (ADR-008, ADR-015).
 
 ```text
 Invoice
 - Id
 - CompanyId
-- JobId
-- InvoiceNumber         (human-readable, e.g. INV-1001)
-- Amount
-- Status                 Draft | Sent | PartiallyPaid | Paid | Overdue | Void
-- DueDate
-- PaidDate
+- JobId                 (unique: one invoice per job)
+- CustomerId            (copied from the job)
+- InvoiceNumber         (human-readable, e.g. INV-0001; ADR-013)
+- Amount                (defaults to the accepted estimate's total)
+- AmountPaid            (running total received so far)
+- Status                Draft | Sent | PartiallyPaid | Paid | Void
+- DueDate               (calendar date in the company's zone)
+- PaidDate              (calendar date, set on Paid)
+- SentAt                (instant, first time marked Sent)
 - Notes
+- CreatedAt
+- UpdatedAt
 ```
+
+Overdue is not a stored status. An invoice is overdue when it is `Sent` or
+`PartiallyPaid` and its `DueDate` is before today in the company's time zone;
+the API computes this as `isOverdue` (ADR-015). Only a `Completed` job can be
+invoiced.
 
 ---
 

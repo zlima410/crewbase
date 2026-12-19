@@ -273,3 +273,81 @@ export type StartPhotoUploadResponse = {
   uploadUrl: string;
   contentType: string;
 };
+
+export type InvoiceStatus = "Draft" | "Sent" | "PartiallyPaid" | "Paid" | "Void";
+
+/** Narrower than a status: Outstanding is Sent or PartiallyPaid; Overdue is that past due. */
+export type InvoiceListFilter = "Outstanding" | "Overdue";
+
+export type Invoice = {
+  id: string;
+  invoiceNumber: string;
+  status: InvoiceStatus;
+  jobId: string;
+  jobNumber: string;
+  customerId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  propertyAddress: string;
+  amount: number;
+  amountPaid: number;
+  balanceDue: number;
+  /** A calendar date ("YYYY-MM-DD") in the company's zone, not an instant. */
+  dueDate: string;
+  isOverdue: boolean;
+  sentAt: string | null;
+  paidDate: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  nextStatuses: InvoiceStatus[];
+};
+
+export type InvoiceListItem = {
+  id: string;
+  invoiceNumber: string;
+  status: InvoiceStatus;
+  jobId: string;
+  jobNumber: string;
+  customerId: string;
+  customerName: string;
+  amount: number;
+  balanceDue: number;
+  dueDate: string;
+  isOverdue: boolean;
+  createdAt: string;
+};
+
+export type InvoiceSummary = {
+  outstandingCount: number;
+  outstandingBalance: number;
+  overdueCount: number;
+  overdueBalance: number;
+};
+
+export type InvoiceListResponse = {
+  items: InvoiceListItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+  summary: InvoiceSummary;
+};
+
+export type CreateInvoiceRequest = {
+  amount: number | null;
+  dueDate: string | null;
+  notes: string | null;
+};
+
+export type UpdateInvoiceRequest = {
+  amount: number;
+  dueDate: string;
+  notes: string | null;
+};
+
+export type UpdateInvoiceStatusRequest = {
+  status: InvoiceStatus;
+  amountPaid?: number | null;
+  paidDate?: string | null;
+};

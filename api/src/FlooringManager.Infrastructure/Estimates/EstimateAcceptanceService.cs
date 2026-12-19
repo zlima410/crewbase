@@ -4,9 +4,9 @@ using FlooringManager.Application.Estimates;
 using FlooringManager.Application.Jobs;
 using FlooringManager.Domain.Estimates;
 using FlooringManager.Domain.Jobs;
+using FlooringManager.Infrastructure.Common;
 using FlooringManager.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace FlooringManager.Infrastructure.Estimates;
 
@@ -58,7 +58,7 @@ public sealed class EstimateAcceptanceService(
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         }
-        catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+        catch (DbUpdateException ex) when (DbErrors.IsUniqueViolation(ex))
         {
             await transaction.RollbackAsync(ct);
             db.ChangeTracker.Clear();
@@ -74,24 +74,5 @@ public sealed class EstimateAcceptanceService(
             ?? throw new InvalidOperationException("Accepted estimate but the job could not be reloaded.");
 
         return AcceptEstimateResult.Created(created);
-    }
-
-    private static bool IsUniqueConstraintViolation(DbUpdateException exception)
-    {
-        for (var inner = exception.InnerException; inner is not null; inner = inner.InnerException)
-        {
-            if (inner is PostgresException postgres
-                && postgres.SqlState == PostgresErrorCodes.UniqueViolation)
-                return true;
-
-            if (string.Equals(
-                    inner.GetType().FullName,
-                    "Microsoft.Data.Sqlite.SqliteException",
-                    StringComparison.Ordinal)
-                && inner.Message.Contains("UNIQUE", StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-
-        return false;
     }
 }

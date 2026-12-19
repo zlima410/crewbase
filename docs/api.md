@@ -151,11 +151,43 @@ GET /api/v1/schedule?from=YYYY-MM-DD&to=YYYY-MM-DD
 ### Invoices
 
 ```http
-GET   /api/v1/invoices
-POST  /api/v1/jobs/{jobId}/invoice
+GET   /api/v1/invoices?page=1&pageSize=25&status=Paid&filter=Overdue&search=johnson
 GET   /api/v1/invoices/{id}
+GET   /api/v1/jobs/{jobId}/invoice
+POST  /api/v1/jobs/{jobId}/invoice
+PUT   /api/v1/invoices/{id}
 PATCH /api/v1/invoices/{id}/status
 ```
+
+Status tracking only; nothing here charges anyone (ADR-008). See ADR-015 for
+the workflow.
+
+- **List.** `status` is one of `Draft | Sent | PartiallyPaid | Paid | Void`.
+  `filter=Outstanding` is Sent or PartiallyPaid; `filter=Overdue` is that and
+  past due in the company's zone. `search` matches invoice number, job number
+  and customer name. Unsettled invoices come first, by due date. The response
+  carries a company-wide `summary` (outstanding and overdue count and balance)
+  that ignores the filter.
+- **Create** `POST /jobs/{jobId}/invoice` with `{ amount?, dueDate?, notes? }`.
+  Amount defaults to the accepted estimate's total; `dueDate` (`YYYY-MM-DD`)
+  to 30 days from today in the company's zone. `201` with the invoice; `409` if
+  the job is not `Completed` or already has an invoice; `404` for another
+  company's job.
+- **`GET /jobs/{jobId}/invoice`** returns the job's invoice, or `404` if it has
+  none.
+- **Edit** `PUT /invoices/{id}` with `{ amount, dueDate, notes }` replaces the
+  editable fields. `409` once the invoice is `Paid` or `Void`; `400` if the
+  amount would drop to or below what was already paid.
+- **Status** `PATCH /invoices/{id}/status` with `{ status, amountPaid?, paidDate? }`.
+  - `PartiallyPaid` needs `amountPaid`: the running total received so far,
+    above zero, below the amount, and not less than before (`400` otherwise).
+    Sending it again on a part-paid invoice records a new total.
+  - `Paid` sets `amountPaid` to the amount and `paidDate` to the given date or
+    today in the company's zone.
+  - A move the workflow doesn't allow is `409`. Re-sending the current status
+    is `200` with no change.
+- Responses include `balanceDue`, `isOverdue` (computed, never stored) and
+  `nextStatuses`, so clients only offer valid actions.
 
 ### Health
 

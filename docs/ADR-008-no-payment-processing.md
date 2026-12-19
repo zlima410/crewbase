@@ -18,6 +18,10 @@ Track invoice/payment **status** only — `Draft`, `Sent`, `PartiallyPaid`,
 `Paid`, `Overdue`, `Void` — with manual status changes made by office staff.
 No Stripe, ACH, or other processor integration in the MVP.
 
+> Implemented in Phase 8 with one refinement: `Overdue` is computed from the due
+> date rather than stored as a status. See
+> [ADR-015](ADR-015-invoice-status-and-overdue.md).
+
 ## Alternatives Considered
 
 - **Integrate Stripe now** — real product value eventually, but adds PCI
