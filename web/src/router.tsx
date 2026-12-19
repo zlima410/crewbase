@@ -20,7 +20,7 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <Navigate to="/customers" replace /> },
+          { index: true, element: <Navigate to="/schedule" replace /> },
           { path: "customers", element: <CustomersPage /> },
           { path: "customers/new", element: <CustomerFormPage /> },
           { path: "customers/:id", element: <CustomerDetailPage /> },

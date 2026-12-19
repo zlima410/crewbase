@@ -1,5 +1,4 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Skeleton } from "../../components/ui/skeleton";
@@ -15,7 +14,8 @@ import {
   todayIn,
 } from "../../lib/zonedTime";
 import { cn } from "../../lib/utils";
-import { statusLabel, statusVariant, workTypeLabel } from "../jobs/jobLabels";
+import { StatusBadge } from "../../components/common/StatusBadge";
+import { statusAccent, workTypeLabel } from "../jobs/jobLabels";
 import { groupByDay, weekDays, type ScheduleDay, type ScheduleEntry } from "./scheduleWeek";
 
 export function SchedulePage() {
@@ -127,7 +127,7 @@ function EntryRow({ entry, timeZone }: { entry: ScheduleEntry; timeZone: string 
     <li>
       <Link
         to={`/jobs/${item.id}`}
-        className="hover:bg-muted/50 flex flex-col gap-1 rounded-md border p-3 sm:flex-row sm:items-center sm:gap-4"
+        className={cn("bg-card hover:bg-muted/50 flex flex-col gap-1 rounded-md border border-l-4 p-3 transition-colors sm:flex-row sm:items-center sm:gap-4", statusAccent(item.status))}
       >
         <span className="text-muted-foreground w-40 shrink-0 text-sm">{timeText(entry, timeZone)}</span>
         <span className="min-w-0 flex-1">
@@ -145,7 +145,7 @@ function EntryRow({ entry, timeZone }: { entry: ScheduleEntry; timeZone: string 
               Day {dayNumber} of {totalDays}
             </span>
           )}
-          <Badge variant={statusVariant(item.status)}>{statusLabel(item.status)}</Badge>
+          <StatusBadge status={item.status} />
         </span>
       </Link>
     </li>

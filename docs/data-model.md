@@ -217,9 +217,10 @@ trustworthy.
 ```text
 JobNote
 - Id
+- CompanyId
 - JobId
 - AuthorUserId
-- Text
+- Text        (max 2000)
 - CreatedAt
 ```
 
@@ -230,12 +231,17 @@ Binary lives in Supabase Storage; only metadata lives here.
 ```text
 JobPhoto
 - Id
+- CompanyId
 - JobId
-- StoragePath
-- Category    Before | Prep | Installation | Sanding | Staining | Finish | Damage | After | Other
+- StoragePath  company/{companyId}/job/{jobId}/{photoId}.{ext}, server-chosen
+- Category     Before | Prep | Installation | Sanding | Staining | Finish | Damage | After | Other
 - Caption
+- ContentType  image/jpeg | image/png | image/webp
+- ByteSize     declared at upload start, verified on complete
+- Status       Pending | Ready (only Ready is listed; stale Pending is swept after 24h)
 - UploadedByUserId
 - CreatedAt
+- CompletedAt
 ```
 
 ## Invoice

@@ -1,6 +1,7 @@
 # ADR-010: Upload job photos directly to Supabase Storage with signed URLs
 
-**Status:** Accepted (not yet implemented — decided ahead of Phase 7)
+**Status:** Accepted (implemented in Phase 7: `JobPhoto`, `SupabasePhotoStorage`,
+`PendingPhotoSweeper`, and client-side JPEG compression before upload)
 **Revisit when:** photos need server-side processing (thumbnails, EXIF stripping,
 OCR), or storage moves off Supabase.
 

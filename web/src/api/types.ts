@@ -177,6 +177,8 @@ export type Job = {
   createdAt: string;
   updatedAt: string;
   rooms: JobRoom[];
+  /** Statuses the server will accept next, in workflow order. */
+  nextStatuses: JobStatus[];
 };
 
 export type UpdateJobScheduleRequest = {
@@ -230,4 +232,44 @@ export type ScheduleResponse = {
   to: string;
   timeZoneId: string;
   items: ScheduleItem[];
+};
+
+export type JobNote = {
+  id: string;
+  jobId: string;
+  text: string;
+  authorUserId: string;
+  authorName: string;
+  createdAt: string;
+};
+
+export type PhotoCategory =
+  | "Before"
+  | "Prep"
+  | "Installation"
+  | "Sanding"
+  | "Staining"
+  | "Finish"
+  | "Damage"
+  | "After"
+  | "Other";
+
+export type JobPhoto = {
+  id: string;
+  jobId: string;
+  category: PhotoCategory;
+  caption: string | null;
+  contentType: string;
+  byteSize: number;
+  uploadedByUserId: string;
+  uploadedByName: string;
+  createdAt: string;
+  /** Short-lived signed link; null if storage couldn't sign it. */
+  url: string | null;
+};
+
+export type StartPhotoUploadResponse = {
+  photoId: string;
+  uploadUrl: string;
+  contentType: string;
 };

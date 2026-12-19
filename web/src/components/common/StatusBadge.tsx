@@ -1,0 +1,17 @@
+import type { JobStatus } from "../../api/types";
+import { cn } from "../../lib/utils";
+import { statusClass, statusLabel } from "../../features/jobs/jobLabels";
+
+export function StatusBadge({ status, className }: { status: JobStatus; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
+        statusClass(status),
+        className,
+      )}
+    >
+      {statusLabel(status)}
+    </span>
+  );
+}
