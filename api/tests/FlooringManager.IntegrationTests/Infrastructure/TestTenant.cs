@@ -1,6 +1,8 @@
 using System.Net.Http.Headers;
 using FlooringManager.Domain.Companies;
 using FlooringManager.Domain.Customers;
+using FlooringManager.Domain.Estimates;
+using FlooringManager.Domain.Jobs;
 using FlooringManager.Domain.Properties;
 using FlooringManager.Domain.Shared;
 using FlooringManager.Domain.Users;
@@ -79,5 +81,44 @@ public static class TestTenantExtensions
             new TestJwtBuilder(factory.SigningKey).WithSub(sub).Build());
 
         return client;
+    }
+
+    /// <summary>Seeds a job (and the accepted estimate it came from) for a tenant.</summary>
+    public static async Task<Guid> SeedJobAsync(
+        this ApiFactoryBase factory, TestTenant tenant, JobStatus status = JobStatus.Scheduled)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var now = DateTimeOffset.UtcNow;
+        var number = $"JOB-{Guid.NewGuid():N}"[..12];
+
+        var estimate = new Estimate
+        {
+            Id = Guid.NewGuid(),
+            CompanyId = tenant.CompanyId,
+            CustomerId = tenant.CustomerId,
+            PropertyId = tenant.PropertyId,
+            EstimateNumber = $"EST-{number}",
+            Status = EstimateStatus.Accepted,
+            CreatedDate = now,
+            UpdatedAt = now
+        };
+        var job = new Job
+        {
+            Id = Guid.NewGuid(),
+            CompanyId = tenant.CompanyId,
+            CustomerId = tenant.CustomerId,
+            PropertyId = tenant.PropertyId,
+            EstimateId = estimate.Id,
+            JobNumber = number,
+            Status = status,
+            CreatedAt = now,
+            UpdatedAt = now
+        };
+
+        db.Estimates.Add(estimate);
+        db.Jobs.Add(job);
+        await db.SaveChangesAsync();
+        return job.Id;
     }
 }

@@ -5,6 +5,7 @@ import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { useAuth } from '../auth/useAuth'
+import { BrandMark } from '../components/layout/BrandMark'
 import { toast } from 'sonner'
 
 export function LoginPage() {
@@ -16,10 +17,15 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="min-h-screen grid place-items-center p-4">
-      <Card className="w-full max-w-sm">
+    <div className="min-h-dvh grid place-items-center bg-sidebar p-4">
+      <div className="w-full max-w-sm space-y-6">
+      <div className="flex justify-center">
+        <BrandMark className="text-xl" />
+      </div>
+      <Card className="w-full">
         <CardHeader>
           <CardTitle>Sign in</CardTitle>
+          <p className="text-muted-foreground text-sm">Jobs, schedules and photos for your flooring crew.</p>
         </CardHeader>
         <CardContent>
           <form
@@ -29,7 +35,7 @@ export function LoginPage() {
               setBusy(true);
               try {
                 await signIn(email, password);
-                nav(loc.state?.from?.pathname ?? "/customers", { replace: true });
+                nav(loc.state?.from?.pathname ?? "/schedule", { replace: true });
               } catch (err) {
                 toast.error(err instanceof Error ? err.message : "Login failed");
               } finally {
@@ -38,12 +44,12 @@ export function LoginPage() {
             }}
           >
             <div className="space-y-1.5">
-              <Label>Email</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
             <div className="space-y-1.5">
-              <Label>Password</Label>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </div>
             <Button type="submit" className="w-full" disabled={busy}>
               {busy ? "Signing in…" : "Sign in"}
@@ -51,6 +57,7 @@ export function LoginPage() {
           </form>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

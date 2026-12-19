@@ -4,6 +4,7 @@ using FlooringManager.Application.Companies;
 using FlooringManager.Application.Customers;
 using FlooringManager.Application.Estimates;
 using FlooringManager.Application.Jobs;
+using FlooringManager.Application.Photos;
 using FlooringManager.Application.Properties;
 using FlooringManager.Application.Scheduling;
 using FlooringManager.Infrastructure.Auth;
@@ -13,6 +14,7 @@ using FlooringManager.Infrastructure.Customers;
 using FlooringManager.Infrastructure.Estimates;
 using FlooringManager.Infrastructure.Jobs;
 using FlooringManager.Infrastructure.Persistence;
+using FlooringManager.Infrastructure.Photos;
 using FlooringManager.Infrastructure.Properties;
 using FlooringManager.Infrastructure.Scheduling;
 using Microsoft.EntityFrameworkCore;
@@ -36,11 +38,26 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IEstimateService, EstimateService>();
         services.AddScoped<IEstimateAcceptanceService, EstimateAcceptanceService>();
         services.AddScoped<IJobService, JobService>();
+        services.AddScoped<IJobNoteService, JobNoteService>();
+        services.AddScoped<IJobPhotoService, JobPhotoService>();
         services.AddScoped<IScheduleService, ScheduleService>();
         services.AddScoped<EstimateRoomSynchronizer>();
 
         return services;
     }
+    /// <summary>
+    /// Job photo storage (ADR-010). Without Supabase:Storage settings the API still
+    /// starts; photo endpoints answer 503 until it is configured.
+    /// </summary>
+    public static IServiceCollection AddSupabasePhotoStorage(
+        this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<SupabaseStorageOptions>(configuration.GetSection(SupabaseStorageOptions.SectionName));
+        services.AddHttpClient<IPhotoStorage, SupabasePhotoStorage>(c => c.Timeout = TimeSpan.FromSeconds(30));
+        services.AddHostedService<PendingPhotoSweeper>();
+        return services;
+    }
+
     public static IServiceCollection AddSupabaseDatabase(
         this IServiceCollection services, IConfiguration configuration)
     {

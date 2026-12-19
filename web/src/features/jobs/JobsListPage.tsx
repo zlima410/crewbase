@@ -7,6 +7,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Skeleton } from "../../components/ui/skeleton";
 import { useJobs } from "../../api/jobs";
 import { useMe } from "../../api/me";
+import { StatusBadge } from "../../components/common/StatusBadge";
+import { cn } from "../../lib/utils";
+import { statusAccent } from "./jobLabels";
 import { useDebouncedValue } from "../../lib/useDebouncedValue";
 import type { JobListItem, JobStatus } from "../../api/types";
 
@@ -106,7 +109,17 @@ export function JobsListPage() {
     <Card>
       <CardHeader className="gap-4">
         <CardTitle>Jobs</CardTitle>
-        <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          placeholder="Search job #, customer, address…"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            updateParams({ page: 1, search: e.target.value });
+          }}
+          className="w-full sm:w-80"
+        />
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {STATUS_FILTERS.map((option) => {
             const selected = (status ?? "all") === option.value;
             return (
@@ -115,21 +128,13 @@ export function JobsListPage() {
                 type="button"
                 size="sm"
                 variant={selected ? "default" : "outline"}
+                className="shrink-0 rounded-full"
                 onClick={() => updateParams({ page: 1, status: option.value })}
               >
                 {option.label}
               </Button>
             );
           })}
-          <Input
-            placeholder="Search job #, customer, address…"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              updateParams({ page: 1, search: e.target.value });
-            }}
-            className="w-72"
-          />
         </div>
       </CardHeader>
       <CardContent>
@@ -161,7 +166,7 @@ export function JobsListPage() {
         )}
 
         {!isAll && (
-          <div className="flex items-center justify-between mt-4 text-sm">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="text-muted-foreground">
               {filteredTotal} job{filteredTotal === 1 ? "" : "s"}
               {fetching && " · updating…"}
@@ -241,6 +246,28 @@ function JobsTable({ items }: { items: JobListItem[] }) {
   const navigate = useNavigate();
 
   return (
+    <>
+    {/* Phones: tappable cards. Wider screens: the table. */}
+    <ul className="space-y-2 md:hidden">
+      {items.map((job) => (
+        <li key={job.id}>
+          <Link
+            to={`/jobs/${job.id}`}
+            className={cn("bg-card hover:bg-muted/50 block rounded-md border border-l-4 p-3", statusAccent(job.status))}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span className="font-medium">{job.customerName}</span>
+              <StatusBadge status={job.status} />
+            </div>
+            <p className="text-muted-foreground truncate text-sm">{job.propertyAddress}</p>
+            <p className="text-muted-foreground text-xs">
+              {job.jobNumber} · {job.scheduledStart ? formatDate(job.scheduledStart, timeZone) : "Not scheduled"}
+            </p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+    <div className="hidden md:block">
     <Table>
       <TableHeader>
         <TableRow>
@@ -275,5 +302,7 @@ function JobsTable({ items }: { items: JobListItem[] }) {
         ))}
       </TableBody>
     </Table>
+    </div>
+    </>
   );
 }

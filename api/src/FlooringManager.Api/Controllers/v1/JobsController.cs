@@ -33,6 +33,22 @@ public sealed class JobsController(IJobService jobs) : ControllerBase
         return job is null ? NotFound() : Ok(job);
     }
 
+    [HttpPatch("{id:guid}/status")]
+    public async Task<ActionResult<JobResponse>> UpdateStatus(
+        Guid id, [FromBody] UpdateJobStatusRequest request, CancellationToken ct)
+    {
+        var result = await jobs.UpdateStatusAsync(id, request.Status!.Value, ct);
+        return result.Outcome switch
+        {
+            UpdateJobStatusOutcome.NotFound => NotFound(),
+            UpdateJobStatusOutcome.InvalidTransition => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Job status cannot change.",
+                detail: $"A {result.From} job cannot move to {request.Status}."),
+            _ => Ok(result.Job)
+        };
+    }
+
     [HttpPatch("{id:guid}/schedule")]
     public async Task<ActionResult<JobResponse>> UpdateSchedule(Guid id, [FromBody] UpdateJobScheduleRequest request, CancellationToken ct)
     {

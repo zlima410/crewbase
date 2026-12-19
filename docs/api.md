@@ -105,11 +105,31 @@ GET   /api/v1/jobs/{id}
 PUT   /api/v1/jobs/{id}               # replaces dates and notes; omitted values clear
 PATCH /api/v1/jobs/{id}/schedule      # sets or clears ScheduledStart/ScheduledEnd only
 
-PATCH /api/v1/jobs/{id}/status        # enforces valid status transitions only
-POST  /api/v1/jobs/{id}/assignments
-POST  /api/v1/jobs/{id}/notes         # append-only
-POST  /api/v1/jobs/{id}/photos        # multipart upload → Supabase Storage + metadata row
+PATCH /api/v1/jobs/{id}/status        # { status }; enforces valid status transitions only
+POST  /api/v1/jobs/{id}/assignments   # not built yet
+
+GET   /api/v1/jobs/{id}/notes         # oldest first
+POST  /api/v1/jobs/{id}/notes         # { text }; append-only, no PUT or DELETE
+
+GET   /api/v1/jobs/{id}/photos                      # Ready photos with 1-hour signed URLs
+POST  /api/v1/jobs/{id}/photos                      # { contentType, byteSize, category, caption } → signed upload URL
+POST  /api/v1/jobs/{id}/photos/{photoId}/complete   # verifies the upload, marks it Ready
 ```
+
+**Status workflow.** `Scheduled → InProgress | Cancelled`,
+`InProgress → Waiting | Completed | Cancelled`, `Waiting → InProgress | Cancelled`;
+`Completed` and `Cancelled` are final. An invalid move is `409`; re-sending the
+current status is a no-op `200`. The first move to `InProgress` sets `ActualStart`;
+`Completed` sets `ActualEnd`. `JobResponse.nextStatuses` lists the allowed moves so
+clients only offer valid actions.
+
+**Photos** follow [ADR-010](ADR-010-photo-upload-strategy.md): the client `PUT`s
+the bytes to the returned `uploadUrl` with the returned `contentType`, then calls
+`complete`. Allowed types are JPEG, PNG and WebP up to 10 MB. `complete` returns
+`409` if nothing was uploaded yet, or if the stored size or type doesn't match
+what was declared (the object and row are then deleted). Categories: `Before`,
+`Prep`, `Installation`, `Sanding`, `Staining`, `Finish`, `Damage`, `After`,
+`Other`. Photo endpoints return `503` when Storage isn't configured.
 
 ### Schedule
 
@@ -162,7 +182,8 @@ over-invest here for MVP.
   any offset; the API stores them as UTC. An end before the start is `400`.
 - **Job notes are append-only.** No update or delete endpoint.
 - **Photo uploads validate file type and size** before touching Storage, and
-  always verify the target job belongs to the caller's company.
+  always verify the target job belongs to the caller's company. Storage paths
+  are server-generated (`company/{companyId}/job/{jobId}/{photoId}.{ext}`).
 
 ## Versioning
 

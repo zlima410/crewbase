@@ -50,3 +50,16 @@ export function useUpdateJobSchedule(id: string) {
     },
   });
 }
+
+export function useUpdateJobStatus(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (status: JobStatus) =>
+      api<Job>(`/api/v1/jobs/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
+    onSuccess: (job) => {
+      qc.setQueryData(jobKeys.detail(id), job);
+      qc.invalidateQueries({ queryKey: jobKeys.all });
+      qc.invalidateQueries({ queryKey: scheduleKeys.all });
+    },
+  });
+}
