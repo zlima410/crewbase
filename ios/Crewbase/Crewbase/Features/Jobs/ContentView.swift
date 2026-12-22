@@ -7,41 +7,46 @@
 import SwiftUI
 
 struct ContentView: View {
-    private let environment = AppEnvironment.current
-    private let client = APIClient()
+    @Environment(AuthService.self) private var auth
 
-    @State private var apiStatus = "Not checked yet"
+    @State private var greeting = "Not checked yet"
     @State private var isChecking = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Crewbase")
                 .font(.largeTitle.bold())
-            LabeledContent("API", value: environment.apiBaseURL.absoluteString)
-            LabeledContent("API status", value: apiStatus)
+            LabeledContent("API", value: AppEnvironment.current.apiBaseURL.absoluteString)
+            LabeledContent("You", value: greeting)
 
-            Button("Check API") {
-                Task { await checkAPI() }
+            Button("Who am I?") {
+                Task { await loadMe() }
             }
             .buttonStyle(.borderedProminent)
             .disabled(isChecking)
+
+            Button("Sign out", role: .destructive) {
+                Task { await auth.signOut() }
+            }
         }
         .padding()
     }
 
-    private func checkAPI() async {
+    private func loadMe() async {
         isChecking = true
         defer { isChecking = false }
 
+        let client = APIClient(accessToken: auth.accessToken)
         do {
-            let health: HealthStatus = try await client.get("/health")
-            apiStatus = health.status
+            let me: Me = try await client.get("/api/v1/me")
+            greeting = "\(me.firstName) \(me.lastName) (\(me.role))"
         } catch {
-            apiStatus = error.localizedDescription
+            greeting = error.localizedDescription
         }
     }
 }
 
 #Preview {
     ContentView()
+        .environment(AuthService())
 }

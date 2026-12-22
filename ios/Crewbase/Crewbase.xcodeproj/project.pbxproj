@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5E6BE35E30D882DF00314B25 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 5E6BE35D30D882DF00314B25 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		5E17BE2E30D650C400D3AFCC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -70,6 +74,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5E6BE35E30D882DF00314B25 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -132,6 +137,7 @@
 			);
 			name = Crewbase;
 			packageProductDependencies = (
+				5E6BE35D30D882DF00314B25 /* Supabase */,
 			);
 			productName = Crewbase;
 			productReference = 5E17BE2030D650C300D3AFCC /* Crewbase.app */;
@@ -215,6 +221,9 @@
 			);
 			mainGroup = 5E17BE1730D650C300D3AFCC;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5E6BE35C30D882DF00314B25 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5E17BE2130D650C300D3AFCC /* Products */;
 			projectDirPath = "";
@@ -604,6 +613,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5E6BE35C30D882DF00314B25 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5E6BE35D30D882DF00314B25 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E6BE35C30D882DF00314B25 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5E17BE1830D650C300D3AFCC /* Project object */;
 }

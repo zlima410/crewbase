@@ -27,7 +27,7 @@ enum APIError: Error, LocalizedError {
             if let detail = problem?.detail, !detail.isEmpty { return detail }
             if let title = problem?.title, !title.isEmpty { return title }
             if status == 429 { return "Too many requests. Please wait a moment and try again." }
-            return status >= 500 ? "Something went wrong on our end. Please try again" : "Request failed (\(status))."
+            return status >= 500 ? "Something went wrong on our end. Please try again." : "Request failed (\(status))."
         case .decoding:
             return "The app couldn't read the server's response. It may need an update."
         }
