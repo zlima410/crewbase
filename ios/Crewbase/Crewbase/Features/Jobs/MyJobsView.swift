@@ -22,6 +22,9 @@ struct MyJobsView: View {
         NavigationStack {
             content
                 .navigationTitle("My Jobs")
+                .navigationDestination(for: ScheduleItem.self) { job in
+                    JobDetailView(jobId: job.id, timeZone: timeZone)
+                }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
@@ -66,7 +69,9 @@ struct MyJobsView: View {
                 ForEach(days) { day in
                     Section(day.title(in: timeZone)) {
                         ForEach(day.jobs) { job in
-                            JobRow(job: job, timeZone: timeZone)
+                            NavigationLink(value: job) {
+                                JobRow(job: job, timeZone: timeZone)
+                            }
                         }
                     }
                 }
