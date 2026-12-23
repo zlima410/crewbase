@@ -23,7 +23,9 @@ struct MyJobsView: View {
             content
                 .navigationTitle("My Jobs")
                 .navigationDestination(for: ScheduleItem.self) { job in
-                    JobDetailView(jobId: job.id, timeZone: timeZone)
+                    JobDetailView(jobId: job.id, timeZone: timeZone) {
+                        await load()
+                    }
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {

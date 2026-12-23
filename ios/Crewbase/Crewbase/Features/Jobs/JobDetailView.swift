@@ -11,17 +11,60 @@ struct JobDetailView: View {
     let jobId: UUID
     /// The company's time zone, passed down from My Jobs.
     let timeZone: TimeZone
+    /// Called after the job changes, so the screen we came from can refresh.
+    var onJobChanged: () async -> Void = {}
 
     @Environment(AuthService.self) private var auth
 
     @State private var job: Job?
     @State private var errorMessage: String?
+    @State private var isUpdating = false
+    /// The action waiting for "are you sure?", while the dialog is showing.
+    @State private var pendingAction: StatusAction?
+    /// The last status change that failed, while its alert is showing.
+    @State private var statusFailure: StatusFailure?
+    /// Goes up by one after each successful change, to trigger the success buzz.
+    @State private var successCount = 0
+
+    private struct StatusFailure {
+        let message: String
+        /// What "Try again" should repeat, or nil when trying again won't help.
+        let retry: StatusAction?
+    }
 
     var body: some View {
         content
             .navigationTitle(job?.jobNumber ?? "Job")
             .navigationBarTitleDisplayMode(.inline)
             .task { await load() }
+            .sensoryFeedback(.success, trigger: successCount)
+            .confirmationDialog(
+                pendingAction?.title ?? "",
+                isPresented: Binding(
+                    get: { pendingAction != nil },
+                    set: { isShowing in if !isShowing { pendingAction = nil } }),
+                titleVisibility: .visible,
+                presenting: pendingAction
+            ) { action in
+                Button(action.title) { Task { await updateStatus(action) } }
+                Button("Not yet", role: .cancel) {}
+            } message: { action in
+                Text(action.confirmation ?? "")
+            }
+            .alert(
+                "Couldn't update the job",
+                isPresented: Binding(
+                    get: { statusFailure != nil },
+                    set: { isShowing in if !isShowing { statusFailure = nil } }),
+                presenting: statusFailure
+            ) { failure in
+                if let retry = failure.retry {
+                    Button("Try again") { Task { await updateStatus(retry) } }
+                }
+                Button("OK", role: .cancel) {}
+            } message: { failure in
+                Text(failure.message)
+            }
     }
 
     @ViewBuilder
@@ -33,6 +76,7 @@ struct JobDetailView: View {
                         .foregroundStyle(.orange)
                 }
                 summarySection(job)
+                statusSection(job)
                 customerSection(job)
                 propertySection(job)
                 roomsSection(job)
@@ -70,6 +114,30 @@ struct JobDetailView: View {
             }
             if let description = job.description {
                 Text(description)
+            }
+        }
+    }
+    
+    @ViewBuilder
+    private func statusSection(_ job: Job) -> some View {
+        let actions = StatusAction.crewActions(from: job.status, allowed: job.nextStatuses)
+        if !actions.isEmpty {
+            Section("Update status") {
+                ForEach(actions) { action in
+                    Button {
+                        if action.confirmation != nil {
+                            pendingAction = action
+                        } else {
+                            Task { await updateStatus(action) }
+                        }
+                    } label: {
+                        Label(action.title, systemImage: action.systemImage)
+                    }
+                    .disabled(isUpdating)
+                }
+                if isUpdating {
+                    ProgressView("Updating…")
+                }
             }
         }
     }
@@ -148,6 +216,31 @@ struct JobDetailView: View {
             await auth.signOut()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+    
+    private func updateStatus(_ action: StatusAction) async {
+        isUpdating = true
+        defer { isUpdating = false }
+
+        let client = APIClient(accessToken: auth.accessToken)
+        do {
+            let updated: Job = try await client.patch(
+                "/api/v1/jobs/\(jobId)/status",
+                body: UpdateJobStatusRequest(status: action.target))
+            job = updated
+            successCount += 1
+            await onJobChanged()
+        } catch APIError.unauthorized {
+            await auth.signOut()
+        } catch APIError.server(status: 409, let problem) {
+            // Someone else changed the job first. Show them where it is now.
+            statusFailure = StatusFailure(
+                message: problem?.detail ?? "This job was changed by someone else.",
+                retry: nil)
+            await load()
+        } catch {
+            statusFailure = StatusFailure(message: error.localizedDescription, retry: action)
         }
     }
 }

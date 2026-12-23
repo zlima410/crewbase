@@ -39,6 +39,11 @@ struct JobRoom: Decodable, Identifiable {
     let position: Int
 }
 
+/// The body of PATCH /api/v1/jobs/{id}/status.
+struct UpdateJobStatusRequest: Encodable {
+    let status: JobStatus
+}
+
 extension Job {
     /// Rooms in the order the estimator listed them.
     var orderedRooms: [JobRoom] {
